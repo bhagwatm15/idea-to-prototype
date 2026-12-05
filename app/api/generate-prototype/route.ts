@@ -1,9 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { parse } from "@babel/parser";
+import * as mg from "metergraph";
 import { NextResponse } from "next/server";
 import type { PrototypeResult, Screen } from "@/lib/types";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const client = mg.wrap(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));
 
 function stripFences(text: string): string {
   return text
@@ -13,7 +14,7 @@ function stripFences(text: string): string {
     .trim();
 }
 
-export async function POST(request: Request) {
+export const POST = mg.wrapHandler(mg.track("prototype", async (request: Request) => {
   const body = await request.json().catch(() => null);
 
   const productName = typeof body?.productName === "string" ? body.productName : "Untitled product";
@@ -89,4 +90,4 @@ Return ONLY the code for this component — no markdown fences, no commentary, n
 
   const payload: PrototypeResult = { code };
   return NextResponse.json(payload);
-}
+}));

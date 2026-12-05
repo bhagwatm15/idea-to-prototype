@@ -1,8 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
+import * as mg from "metergraph";
 import { NextResponse } from "next/server";
 import type { Spec } from "@/lib/types";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const client = mg.wrap(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));
 
 function stripFences(text: string): string {
   return text
@@ -26,7 +27,7 @@ function isValidSpec(value: unknown): value is Spec {
   );
 }
 
-export async function POST(request: Request) {
+export const POST = mg.wrapHandler(mg.track("spec", async (request: Request) => {
   const body = await request.json().catch(() => null);
   const idea = typeof body?.idea === "string" ? body.idea.trim() : "";
 
@@ -97,4 +98,4 @@ Return ONLY a JSON object (no markdown fences, no commentary, no leading or trai
   }
 
   return NextResponse.json(parsed);
-}
+}));
